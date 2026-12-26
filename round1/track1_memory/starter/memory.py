@@ -46,7 +46,12 @@ class Memory:
         pass
 
     def visited(self):
-        raise NotImplementedError
+        rooms = []
+        for event in self.events:
+            for room in [event["location_id"], event["arrived_at"]]:
+                if room not in rooms:
+                    rooms.append(room)
+        return rooms
 
     def last_seen_at(self, location_id):
         for event in reversed(self.events):
