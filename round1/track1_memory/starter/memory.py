@@ -49,7 +49,14 @@ class Memory:
         raise NotImplementedError
 
     def last_seen_at(self, location_id):
-        raise NotImplementedError
+        for event in reversed(self.events):
+            if event["location_id"] == location_id:
+                return {
+                    "step": event["step"],
+                    "room": event["location_id"],
+                    "observed": event["observed"],
+                }
+        return None
 
     def failed_actions(self):
         failures = []
