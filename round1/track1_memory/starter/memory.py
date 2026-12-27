@@ -137,10 +137,52 @@ class Memory:
         return {"start": start, "route": route}
 
     # ------------------------------------------------------------- both layers
+    def _known_exits(self, room, observation):
+        """Directions we know have a doorway, from this observation and earlier EXPLOREs."""
+        exits = set()
+        for e in observation.get("exits", []):
+            exits.add(e if isinstance(e, str) else e["direction"])
+        for event in self.events:
+            if event["location_id"] == room:
+                exits.update(event["outcome"].get("glimpses", {}))
+        return exits
+
     def get_context(self, current_observation):
-        """-> {"prior": [...], "current_run": [...], "conflicts": [...], "unknowns": [...]}
-        unknowns: what memory has no evidence about (a curiosity signal)."""
-        raise NotImplementedError
+        """-> {"prior": [...], "current_run": [...], "conflicts": [...], "unknowns": [...]}"""
+        room = current_observation.get("location_id")
+        prior = [{"id": exp["id"], "score": score, "action": exp["action"],
+                  "outcome": exp["outcome"], "lesson": exp["lesson"]}
+                 for exp, score in self.retrieve(current_observation)]
+        current_run = [asdict(b) for b in self.beliefs
+                       if b.location == room and b.persistence == "temporary"]
+
+        conflicts = []
+        for exp, score in self.retrieve(current_observation, k=len(self.prior)):
+            direction = exp["action"].get("direction")
+            history = self.door_history(room, direction)
+            if direction is None or not history:
+                continue
+            now = history[-1]
+            prior_worked = exp["outcome"] == "success"
+            open_now = now.fact.endswith("open")
+            if prior_worked != open_now:
+                conflicts.append({
+                    "about": f"door {direction} of {room}",
+                    "prior_source": exp["id"],
+                    "prior_says": f"{direction} was a {exp['outcome']} in {exp['environment']}",
+                    "current_source": now.source,
+                    "current_says": now.fact,
+                    "trust": "current_run",
+                })
+
+        unknowns = []
+        for direction in sorted(self._known_exits(room, current_observation)):
+            if not self.door_history(room, direction):
+                unknowns.append(f"whether door {direction} of {room} is open (never tried)")
+        if not prior:
+            unknowns.append("no relevant prior experience for this situation")
+        return {"prior": prior, "current_run": current_run,
+                "conflicts": conflicts, "unknowns": unknowns}
 
     def consolidate(self, min_support=3):
         """Turn repeated observations into a cautious lesson (a persistent Belief).

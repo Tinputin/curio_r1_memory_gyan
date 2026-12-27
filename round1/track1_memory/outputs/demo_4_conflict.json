@@ -12,7 +12,99 @@
     },
     "note": "Prior exp_001 says go north. The current-run example shows north from L1 failed (door_locked)."
   },
-  "output": null,
-  "status": "not_implemented",
+  "output": {
+    "prior": [
+      {
+        "id": "exp_001",
+        "score": 1.0,
+        "action": {
+          "action": "MOVE_TO_ADJACENT_LOCATION",
+          "direction": "N"
+        },
+        "outcome": "success",
+        "lesson": "Going north from the first hallway led to a second hallway with more rooms."
+      },
+      {
+        "id": "exp_007",
+        "score": 0.8,
+        "action": {
+          "action": "MOVE_TO_ADJACENT_LOCATION",
+          "direction": "E"
+        },
+        "outcome": "success",
+        "lesson": "East from the first hallway was the living room. From there, north reached the dining room."
+      },
+      {
+        "id": "exp_009",
+        "score": 0.8,
+        "action": {
+          "action": "MOVE_TO_ADJACENT_LOCATION",
+          "direction": "N"
+        },
+        "outcome": "failure",
+        "lesson": "The north door of the hallway was locked once."
+      }
+    ],
+    "current_run": [
+      {
+        "fact": "door S of L1 is open",
+        "location": "L1",
+        "source": "step:2",
+        "observed_at": 2,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "door N of L1 is locked",
+        "location": "L1",
+        "source": "step:4",
+        "observed_at": 4,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "door W of L1 is open",
+        "location": "L1",
+        "source": "step:5",
+        "observed_at": 5,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      }
+    ],
+    "conflicts": [
+      {
+        "about": "door N of L1",
+        "prior_source": "exp_001",
+        "prior_says": "N was a success in house_A",
+        "current_source": "step:4",
+        "current_says": "door N of L1 is locked",
+        "trust": "current_run"
+      },
+      {
+        "about": "door N of L1",
+        "prior_source": "exp_010",
+        "prior_says": "N was a success in house_B",
+        "current_source": "step:4",
+        "current_says": "door N of L1 is locked",
+        "trust": "current_run"
+      }
+    ],
+    "unknowns": [
+      "whether door E of L1 is open (never tried)"
+    ]
+  },
+  "status": "ok",
   "note": ""
 }
