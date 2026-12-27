@@ -31,6 +31,7 @@ OWN = [
                                              "mission": "find cup next to saucer"}, "exp_006"),
     ("bathroom sink is not a kitchen", {"location_type": "bathroom", "visible": ["sink", "mirror"],
                                         "mission": "avoid kitchen"}, None),
+    ("stove in a study", {"location_type": "study", "visible": ["stove"], "mission": "find shelf"}, "exp_022"),
 ]
 
 
