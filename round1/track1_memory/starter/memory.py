@@ -7,6 +7,7 @@ import json
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
+OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 def overlap(a, b):
     """How similar two lists are: 0.0 = nothing shared, 1.0 = identical."""
     a, b = set(a), set(b)
@@ -63,10 +64,35 @@ class Memory:
         self.events.append(event)
         self._update_beliefs(event)
 
+    def door_history(self, room, direction):
+        """Every belief about one door, oldest first."""
+        prefix = f"door {direction} of {room} is "
+        return [b for b in self.beliefs if b.fact.startswith(prefix)]
+
+    def _set_door(self, room, direction, state, step):
+        fact = f"door {direction} of {room} is {state}"
+        source = f"step:{step}"
+        history = self.door_history(room, direction)
+        if history:
+            current = history[-1]
+            if current.fact == fact:                 # same state again: more support
+                current.supporting.append(source)
+                return
+            current.status = "contradicted"          # state changed: keep the old belief, but mark it
+            current.counterexamples.append(source)
+        self.beliefs.append(Belief(fact=fact, location=room, source=source,
+                                   observed_at=step, confidence=0.9))
+
     def _update_beliefs(self, event):
-        """TODO: turn an event into Beliefs with provenance. Mark older beliefs it contradicts.
-        Left empty so the starter runs. Fill it in."""
-        pass
+        action, outcome = event["action"], event["outcome"]
+        if action["action"] != "MOVE_TO_ADJACENT_LOCATION":
+            return
+        room, direction, step = event["location_id"], action["direction"], event["step"]
+        if outcome["status"] == "success":
+            self._set_door(room, direction, "open", step)
+            self._set_door(event["arrived_at"], OPPOSITE[direction], "open", step)  # same door, other side
+        elif outcome.get("reason") == "door_locked":
+            self._set_door(room, direction, "locked", step)
 
     def visited(self):
         rooms = []
