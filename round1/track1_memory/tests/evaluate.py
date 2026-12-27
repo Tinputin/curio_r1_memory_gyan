@@ -53,6 +53,9 @@ DOORS = [
     ("own: locked from the other side", [move(1, "A", "N", "B"), move(2, "B", "S")],
      "A", "N", ["open", "locked"]),
     ("own: empty run", [], "A", "N", []),
+    ("own: open, locked, open, locked", [move(1, "A", "N", "B"), move(2, "B", "S", "A"), move(3, "A", "N"),
+                                         move(4, "A", "N", "B"), move(5, "B", "S", "A"), move(6, "A", "N")],
+     "A", "N", ["open", "locked", "open", "locked"]),
 ]
 
 
