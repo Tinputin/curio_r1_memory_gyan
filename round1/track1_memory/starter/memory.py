@@ -76,7 +76,16 @@ class Memory:
 
     def get_start_information(self):
         """-> {"start": "L0", "route": ["L0", "L1", ...]}"""
-        raise NotImplementedError
+        if not self.events:
+            return {"start": None, "route": []}
+        start = self.events[0]["location_id"]
+        route = [start]
+        for event in self.events:
+            moved = event["action"]["action"] == "MOVE_TO_ADJACENT_LOCATION"
+            worked = event["outcome"]["status"] == "success"
+            if moved and worked:
+                route.append(event["arrived_at"])
+        return {"start": start, "route": route}
 
     # ------------------------------------------------------------- both layers
     def get_context(self, current_observation):
