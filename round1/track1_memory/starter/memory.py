@@ -52,7 +52,16 @@ class Memory:
         raise NotImplementedError
 
     def failed_actions(self):
-        raise NotImplementedError
+        failures = []
+        for event in self.events:
+            if event["outcome"]["status"] == "failed":
+                failures.append({
+                    "step": event["step"],
+                    "room": event["location_id"],
+                    "action": event["action"],
+                    "reason": event["outcome"].get("reason"),
+                })
+        return failures
 
     def get_start_information(self):
         """-> {"start": "L0", "route": ["L0", "L1", ...]}"""
