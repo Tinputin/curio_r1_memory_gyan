@@ -7,7 +7,12 @@ import json
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
-
+def overlap(a, b):
+    """How similar two lists are: 0.0 = nothing shared, 1.0 = identical."""
+    a, b = set(a), set(b)
+    if not a | b:
+        return 0.0
+    return len(a & b) / len(a | b)
 @dataclass
 class Belief:
     """One remembered fact, with where it came from (provenance)."""
@@ -30,11 +35,29 @@ class Memory:
         self.beliefs = []     # Belief objects, built from events and consolidation
 
     # ------------------------------------------------------------ prior layer
-    def retrieve(self, situation, k=3):
-        """Return up to k relevant prior experiences as [(experience, score), ...].
-        Return [] when nothing is relevant (test q5_unknown)."""
-        raise NotImplementedError("retrieve: score prior experiences against the situation")
+    def _objects_in(self, situation):
+        """Every object in a situation: in the room, or glimpsed through a doorway."""
+        objects = list(situation.get("visible", []))
+        for detection in situation.get("detections", []):
+            objects.append(detection["label"])
+        glimpses = situation.get("glimpses") or (situation.get("last_outcome") or {}).get("glimpses", {})
+        for seen in glimpses.values():
+            objects.extend(seen)
+        return objects
 
+    def retrieve(self, situation, k=3, threshold=0.35):
+        """Return up to k relevant prior experiences as [(experience, score), ...], best first."""
+        scored = []
+        for exp in self.prior:
+            old = exp["situation"]
+            room = 1.0 if old["location_type"] == situation.get("location_type") else 0.0
+            objects = overlap(old["visible"], self._objects_in(situation))
+            mission = overlap(old["mission"].split(), situation.get("mission", "").split())
+            score = 0.4 * room + 0.4 * objects + 0.2 * mission
+            if score >= threshold:
+                scored.append((exp, round(score, 2)))
+        scored.sort(key=lambda pair: pair[1], reverse=True)
+        return scored[:k]
     # ------------------------------------------------------- current-run layer
     def add_event(self, event):
         self.events.append(event)
