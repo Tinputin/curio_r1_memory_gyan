@@ -46,34 +46,13 @@ class Memory:
         pass
 
     def visited(self):
-        rooms = []
-        for event in self.events:
-            for room in [event["location_id"], event["arrived_at"]]:
-                if room not in rooms:
-                    rooms.append(room)
-        return rooms
+        raise NotImplementedError
 
     def last_seen_at(self, location_id):
-        for event in reversed(self.events):
-            if event["location_id"] == location_id:
-                return {
-                    "step": event["step"],
-                    "room": event["location_id"],
-                    "observed": event["observed"],
-                }
-        return None
+        raise NotImplementedError
 
     def failed_actions(self):
-        failures = []
-        for event in self.events:
-            if event["outcome"]["status"] == "failed":
-                failures.append({
-                    "step": event["step"],
-                    "room": event["location_id"],
-                    "action": event["action"],
-                    "reason": event["outcome"].get("reason"),
-                })
-        return failures
+        raise NotImplementedError
 
     def get_start_information(self):
         """-> {"start": "L0", "route": ["L0", "L1", ...]}"""
