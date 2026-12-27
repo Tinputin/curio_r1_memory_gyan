@@ -1,7 +1,44 @@
 {
   "demo": "8_consolidation",
   "input": "all prior experiences + current run",
-  "output": null,
-  "status": "not_implemented",
+  "output": [
+    {
+      "fact": "a fridge, stove, sink or counter usually means a kitchen",
+      "location": null,
+      "source": "consolidation",
+      "observed_at": "2026-12-06",
+      "confidence": 0.8,
+      "status": "inferred",
+      "kind": "inferred",
+      "persistence": "persistent",
+      "supporting": [
+        "exp_002",
+        "exp_004",
+        "exp_014",
+        "exp_022"
+      ],
+      "counterexamples": []
+    },
+    {
+      "fact": "a cup next to a saucer is often in the dining room",
+      "location": null,
+      "source": "consolidation",
+      "observed_at": "2026-11-29",
+      "confidence": 0.5,
+      "status": "inferred",
+      "kind": "inferred",
+      "persistence": "persistent",
+      "supporting": [
+        "exp_003",
+        "exp_013",
+        "exp_019"
+      ],
+      "counterexamples": [
+        "exp_008",
+        "exp_014"
+      ]
+    }
+  ],
+  "status": "ok",
   "note": ""
 }

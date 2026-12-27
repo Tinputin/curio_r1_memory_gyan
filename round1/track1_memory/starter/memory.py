@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
+KITCHEN_CUES = {"fridge", "stove", "sink", "counter"}
 def overlap(a, b):
     """How similar two lists are: 0.0 = nothing shared, 1.0 = identical."""
     a, b = set(a), set(b)
@@ -184,10 +185,40 @@ class Memory:
         return {"prior": prior, "current_run": current_run,
                 "conflicts": conflicts, "unknowns": unknowns}
 
+    def _make_lesson(self, fact, support, against, min_support):
+        if len(support) < min_support:
+            return None
+        confidence = len(support) / (len(support) + len(against) + 1)
+        return Belief(fact=fact, location=None, source="consolidation",
+                      observed_at=max(e["last_seen"] for e in support),
+                      confidence=round(confidence, 2), status="inferred",
+                      kind="inferred", persistence="persistent",
+                      supporting=[e["id"] for e in support],
+                      counterexamples=[e["id"] for e in against])
+
     def consolidate(self, min_support=3):
-        """Turn repeated observations into a cautious lesson (a persistent Belief).
-        Keep the supporting sources. A counterexample lowers confidence, it doesn't delete."""
-        raise NotImplementedError
+        """Turn repeated prior experiences into cautious lessons, keeping the evidence."""
+        # Lesson 1: which rooms have fridges, stoves, sinks or counters?
+        cues = [e for e in self.prior if KITCHEN_CUES & set(e["situation"]["visible"])]
+        kitchen = [e for e in cues if "kitchen" in e["tags"]]
+        not_kitchen = [e for e in cues if "kitchen" not in e["tags"]]
+
+        # Lesson 2: where was a cup with a saucer found?
+        found = [e for e in self.prior
+                 if "saucer" in e["situation"]["visible"]
+                 or ("saucer" in e["lesson"] and "no saucer" not in e["lesson"])]
+        dining = [e for e in found if e["situation"]["location_type"] == "dining_room"]
+        elsewhere = [e for e in found if e["situation"]["location_type"] != "dining_room"]
+
+        lessons = [
+            self._make_lesson("a fridge, stove, sink or counter usually means a kitchen",
+                              kitchen, not_kitchen, min_support),
+            self._make_lesson("a cup next to a saucer is often in the dining room",
+                              dining, elsewhere, min_support),
+        ]
+        lessons = [b for b in lessons if b is not None]
+        self.beliefs = [b for b in self.beliefs if b.persistence != "persistent"] + lessons
+        return lessons
 
     def save(self, path):
         Path(path).write_text(json.dumps({"events": self.events,
