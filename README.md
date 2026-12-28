@@ -3,7 +3,7 @@
 By Gyan. A memory that keeps lessons from earlier places separate from what happened in the current run, and shows the sources when they disagree.
 
 - **Python:** 3.10 or newer (built with 3.15.3)
-- **Screen recording:** [ADD LINK]
+- **Screen recording:** https://youtu.be/GQNV2Wy8xFY
 - **Write-up:** [writeup.md](writeup.md)
 
 ## Install
