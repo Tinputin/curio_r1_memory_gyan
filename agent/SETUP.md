@@ -19,7 +19,7 @@ python smoke_test.py
 I did not write any system instructions, rules files or config files for the agent. My instructions are my messages in the chat log.
 
 ## Logs
-The full chat is in `agent/logs/`.
+The full chat is in `agent/logs/`, up to 07:23 (India time) on 28 December. Later messages were about making the video, exporting this log and submitting. Personal details are replaced with [REDACTED].
 
 ## Screen recording
-[ADD LINK]
+(https://youtu.be/GQNV2Wy8xFY)
