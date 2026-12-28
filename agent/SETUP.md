@@ -2,7 +2,7 @@
 
 ## Tools
 - Agent and model: Claude (Claude Opus 5.6), in the Claude app. I copied code from the chat into my files by hand. Claude did not edit files on my computer.
-- Editor and extensions: VS Code. Extensions: [LIST THEM, OR WRITE "none added"]
+- Editor and extensions: VS Code. Extensions:
 - Python version: 3.15.3, on a Mac
 
 ## Recreate the environment
