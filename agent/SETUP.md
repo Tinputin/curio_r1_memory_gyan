@@ -1,30 +1,25 @@
 # Agent setup
 
-Copy this to `agent/SETUP.md` in your repository and fill it in.
-
 ## Tools
-- Agent and model:
-- Editor and extensions:
-- Python version:
+- Agent and model: Claude (Claude Opus 5.6), in the Claude app. I copied code from the chat into my files by hand. Claude did not edit files on my computer.
+- Editor and extensions: VS Code. Extensions: [LIST THEM, OR WRITE "none added"]
+- Python version: 3.15.3, on a Mac
 
 ## Recreate the environment
 Exact commands, from a fresh clone:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
+python smoke_test.py
 ```
 
 ## Agent instructions and config
-List every system instruction, rules file and config file the agent used, with its path.
-Keep each file where the agent reads it.
-
-| file | what it tells the agent |
-|---|---|
-| | |
+I did not write any system instructions, rules files or config files for the agent. My instructions are my messages in the chat log.
 
 ## Logs
-Export the raw, unedited chat logs or execution traces from every session into `agent/logs/`.
-Keep failed attempts. Replace API keys, tokens and personal details with `[REDACTED]`.
+The full chat is in `agent/logs/`.
 
 ## Screen recording
-Link (about 5-10 minutes, fast-forwarded or highlighted, briefly narrated):
+[ADD LINK]
